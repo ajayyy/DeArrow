@@ -379,11 +379,14 @@ function watchForMobileAutoplay() {
 export function setupWatchPageBrandingCleanup() {
     addCleanupListener(() => {
         autoplayObserver?.disconnect?.();
-        endRecommendationsObserver?.disconnect?.();
         mobileControlsObserver?.disconnect?.();
         mobileAutoplayObserver?.disconnect?.();
         mutationObserver?.disconnect?.();
         endscreenAutonavObserver?.disconnect?.();
         endscreenAutonavSuggestionObserver?.disconnect?.();
+
+        for (const key in endRecommendationsObserver) {
+            endRecommendationsObserver[key]?.observer?.disconnect?.();
+        }
     });
 }
