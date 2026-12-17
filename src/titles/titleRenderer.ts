@@ -787,7 +787,7 @@ async function createShowOriginalButton(element: HTMLElement, originalTitleEleme
         buttonElement.classList.add("cbMobile");
 
         // Add hover to show
-        const box = buttonElement.closest(".details, .compact-media-item-metadata, .reel-item-metadata, .shortsLockupViewModelHost, .YtmCompactMediaItemMetadata");
+        const box = buttonElement.closest(".details, .compact-media-item-metadata, .reel-item-metadata, .shortsLockupViewModelHost, .YtmCompactMediaItemMetadata, .media-item-info, yt-lockup-metadata-view-model");
         if (box) {
             let readyToHide = false;
             box.addEventListener("touchstart", () => {
@@ -809,7 +809,7 @@ async function createShowOriginalButton(element: HTMLElement, originalTitleEleme
                 readyToHide = true;
             });
 
-            document.addEventListener("touchstart", () => {
+            document.body.addEventListener("pointerdown", () => {
                 if (!chrome.runtime?.id) return; // Extension context invalidated
                 if (readyToHide) {
                     buttonElement.classList.remove("cbMobileDontHide");

@@ -7,6 +7,7 @@ import { logError } from "./logger";
 import { waitFor } from "../../maze-utils/src";
 import { getYouTubeTitleNode } from "../../maze-utils/src/elements";
 import { addCleanupListener } from "../../maze-utils/src/cleanup";
+import { isOnMobileYouTube } from "../../maze-utils/src/video";
 
 export enum MobileFix {
     Replace,
@@ -38,6 +39,7 @@ export async function getOrCreateTitleButtonContainer(forceTitleNode?: HTMLEleme
             || titleNode?.classList?.contains?.("slim-video-information-title")
             || isOnDescriptionOnRightLayout
             || isOnV3Extension()
+            || isOnMobileYouTube()
         ? titleNode : titleNode?.parentElement;
 
     if (referenceNode) {
@@ -89,7 +91,7 @@ export async function getOrCreateTitleButtonContainer(forceTitleNode?: HTMLEleme
                             if (!chrome.runtime?.id) return; // Extension context invalidated
 
                             // Now the description with a second title element will be shown
-                            const selector = ".primary-info .header-title, ytd-video-description-header-renderer #shorts-title";
+                            const selector = ".ytVideoTitleHeaderViewModelTitle .ytAttributedStringHost";
 
                             // If it already exists, this menu is about to be closed on mobile
                             if (!onMobile() || !document.querySelector(selector)) {
