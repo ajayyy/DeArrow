@@ -60,9 +60,13 @@ See the [Firefox Managed Storage](https://developer.mozilla.org/en-US/docs/Mozil
 
 It is possible to inject a license key using group policy/managed storage to be able to have the extension auto-activated even when you reset the settings on each install.
 
+Other settings can be enforced the same way. Managed values override the user's settings without being saved to them. [`managed-schema.json`](public/managed-schema.json) lists the supported settings, which use the same names and values as the extension's config.
+
 ```json
 {
-  "licenseKey": "your license key here"
+  "licenseKey": "your license key here",
+  "titleFormatting": 2,
+  "showDonationLink": false
 }
 ```
 

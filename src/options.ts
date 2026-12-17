@@ -58,7 +58,7 @@ async function init() {
         Config.configSyncListeners.push(optionsConfigUpdateListener);
     }
 
-    await waitFor(() => Config.isReady(), 1000, 1);
+    await waitFor(() => Config.isReady(), 5000, 1);
     await localizeHtmlPageWithFormatting();
 
     if (!isActivated()) {

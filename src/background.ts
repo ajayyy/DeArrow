@@ -47,7 +47,7 @@ waitFor(() => Config.isReady()).then(() => {
     
             // If there is no userID, then it is the first install.
             if (!userID){
-                const groupPolicyLicenseKey = await getGroupPolicyLicenseKey();
+                const groupPolicyLicenseKey = Config.managedConfig.licenseKey;
                 const paywallEnabled = !CompileConfig["freeAccess"]
                     && !navigator.userAgent.includes("Mobile;")
                     && !navigator.userAgent.includes("iPhone;")
@@ -61,7 +61,6 @@ waitFor(() => Config.isReady()).then(() => {
                     Config.config!.showActivatedMessage = true;
                     Config.config!.freeActivation = false;
                 } else if (groupPolicyLicenseKey) {
-                    Config.config!.licenseKey = groupPolicyLicenseKey;
                     Config.config!.freeActivation = false;
                 }
 
@@ -137,19 +136,6 @@ async function isPaywallEnabled(): Promise<boolean> {
     }
 
     return false;
-}
-
-async function getGroupPolicyLicenseKey(): Promise<string | null> {
-    try {
-        if ("managed" in chrome.storage) {
-            const result = await chrome.storage.managed.get("licenseKey");
-            return result?.licenseKey || null;
-        }
-    } catch (e) {
-        // Managed storage not available on this browser
-    }
-
-    return null;
 }
 
 const existingRegistrations: { id: string; script: browser.contentScripts.RegisteredContentScript }[] = [];
