@@ -100,7 +100,6 @@ export class SubmitButton extends TitleButton {
             }).then((result) => {
                 const userInfo = JSON.parse(result.responseText);
                 if (!userInfo.banned) {
-                    console.log("hi", userInfo)
                     queueThumbnailCacheRequest(getVideoID()!, thumbnail.timestamp, undefined, false, true);
                 } else {
                     Config.config!.b = true;
