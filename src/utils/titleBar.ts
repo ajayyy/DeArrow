@@ -7,7 +7,6 @@ import { logError } from "./logger";
 import { waitFor } from "../../maze-utils/src";
 import { getYouTubeTitleNode } from "../../maze-utils/src/elements";
 import { addCleanupListener } from "../../maze-utils/src/cleanup";
-import { isOnMobileYouTube } from "../../maze-utils/src/video";
 
 export enum MobileFix {
     Replace,
@@ -39,7 +38,7 @@ export async function getOrCreateTitleButtonContainer(forceTitleNode?: HTMLEleme
             || titleNode?.classList?.contains?.("slim-video-information-title")
             || isOnDescriptionOnRightLayout
             || isOnV3Extension()
-            || isOnMobileYouTube()
+            || onMobile()
         ? titleNode : titleNode?.parentElement;
 
     if (referenceNode) {

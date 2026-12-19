@@ -1,4 +1,4 @@
-import { VideoID, getVideoID, isOnMobileYouTube } from "../../maze-utils/src/video";
+import { VideoID, getVideoID } from "../../maze-utils/src/video";
 import Config, { TitleFormatting } from "../config/config";
 import { getVideoTitleIncludingUnsubmitted } from "../dataFetching";
 import { logError } from "../utils/logger";
@@ -301,7 +301,7 @@ function setCustomTitle(title: string, element: HTMLElement, brandingLocation: B
 }
 
 async function waitForOriginalTitleElementReady(element: HTMLElement, brandingLocation: BrandingLocation) {
-    if (isOnMobileYouTube()) {
+    if (onMobile()) {
         const selector = getOriginalTitleElementSelector(element, brandingLocation);
         await waitFor(() => element.querySelector(selector));
 
@@ -359,6 +359,7 @@ function getTitleSelector(brandingLocation: BrandingLocation): string[] {
                     ".ytPageHeaderViewModelTitle .ytAttributedStringHost", // 2026 April Mobile YouTube Playlist Header,
                     ".autonav-endscreen-video-title .yt-core-attributed-string", // Mobile YouTube Autoplay
                     ".autonav-endscreen-video-title .ytAttributedStringHost", // 2026 April Mobile YouTube Autoplay
+                    ".YtmChannelFeaturedVideoRendererTitle .ytAttributedStringHost" // 2026 December Mobile YouTube Channel Feature
                 ];
             } else {
                 return [
@@ -536,6 +537,16 @@ function createTitleElement(element: HTMLElement, originalTitleElement: HTMLElem
             } else {
                 titleElement.style.width = "-webkit-fill-available";
                 originalTitleElement.style.width = "-webkit-fill-available";
+            }
+
+            // Move styling down on Dec 2026 mobile watch page
+            if (titleElement.parentElement?.classList.contains("ytVideoMetadataViewModelTitle")) {
+                titleElement.classList.add("ytVideoMetadataViewModelTitleOverflow");
+                titleElement.style.minWidth = "0";
+                originalTitleElement.classList.add("ytVideoMetadataViewModelTitleOverflow");
+                originalTitleElement.style.minWidth = "0";
+
+                titleElement.parentElement!.style.maskImage = "none";
             }
 
             addNodeToListenFor(titleElement, MobileFix.Replace);
@@ -787,16 +798,14 @@ async function createShowOriginalButton(element: HTMLElement, originalTitleEleme
         buttonElement.classList.add("cbMobile");
 
         // Add hover to show
-        const box = buttonElement.closest(".details, .compact-media-item-metadata, .reel-item-metadata, .shortsLockupViewModelHost, .YtmCompactMediaItemMetadata, .media-item-info, yt-lockup-metadata-view-model");
+        const box = buttonElement.closest(".details, .compact-media-item-metadata, .reel-item-metadata, .shortsLockupViewModelHost, .YtmCompactMediaItemMetadata, .media-item-info, yt-lockup-metadata-view-model, .YtmChannelFeaturedVideoRendererTitle");
         if (box) {
             let readyToHide = false;
             box.addEventListener("touchstart", () => {
                 if (!chrome.runtime?.id) return; // Extension context invalidated
                 readyToHide = false;
 
-                if (!buttonElement.classList.contains("cbDontHide")) {
-                    buttonElement.classList.add("cbMobileDontHide");
-                }
+                buttonElement.classList.add("cbMobileDontHide");
             });
 
             box.addEventListener("touchend", () => {

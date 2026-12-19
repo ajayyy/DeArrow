@@ -1,5 +1,5 @@
 import { createRoot, Root } from "react-dom/client";
-import { getVideo, isOnMobileYouTube } from "../../maze-utils/src/video";
+import { getVideo } from "../../maze-utils/src/video";
 import { log, logError } from "../utils/logger";
 import Config from "../config/config";
 import { addTitleChangeListener, getOrCreateTitleButtonContainer } from "../utils/titleBar";
@@ -175,7 +175,7 @@ export class TitleButton {
 
             popupNode.insertBefore(this.container, popupNode.firstChild);
 
-            if (isOnMobileYouTube()) {
+            if (onMobile()) {
                 if (this.mutationObserver) {
                     this.mutationObserver.disconnect();
                 }
