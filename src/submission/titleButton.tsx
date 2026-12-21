@@ -2,7 +2,7 @@ import { createRoot, Root } from "react-dom/client";
 import { getVideo } from "../../maze-utils/src/video";
 import { log, logError } from "../utils/logger";
 import Config from "../config/config";
-import { addTitleChangeListener, getOrCreateTitleButtonContainer } from "../utils/titleBar";
+import { addTitleChangeListener, getOrCreateTitleButtonContainer, getShortsTitleNode, onShortsPage } from "../utils/titleBar";
 import { onMobile } from "../../maze-utils/src/pageInfo";
 import { addCleanupListener } from "../../maze-utils/src/cleanup";
 
@@ -152,6 +152,16 @@ export class TitleButton {
             popupNode = referenceNode.parentElement;
         }
 
+        if (onShortsPage()) {
+            // #secondary-inner is from the hidden watch page, so put it above the title in the player overlay instead
+            const overlay = referenceNode.closest("yt-reel-player-overlay-view-model");
+            const titleColumn = overlay && [...overlay.children].find((child) => child.contains(referenceNode)) as HTMLElement | undefined;
+            if (titleColumn) {
+                popupNode = titleColumn;
+                popupNode.classList.add("cbShortsSubmitMenuParent");
+            }
+        }
+
         if (popupNode && !popupNode.contains(this.container)) {
             if (!this.container) {
                 this.container = document.createElement('span');
@@ -194,7 +204,7 @@ export class TitleButton {
     }
 
     private getPageTextColor(): string | undefined {
-        const element = document.querySelector("ytd-watch-metadata");
+        const element = onShortsPage() ? getShortsTitleNode() : document.querySelector("ytd-watch-metadata");
         return getComputedStyle(element || document.body)?.color;
     }
 

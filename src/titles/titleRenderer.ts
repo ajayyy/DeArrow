@@ -2,7 +2,7 @@ import { VideoID, getVideoID } from "../../maze-utils/src/video";
 import Config, { TitleFormatting } from "../config/config";
 import { getVideoTitleIncludingUnsubmitted } from "../dataFetching";
 import { logError } from "../utils/logger";
-import { MobileFix, addNodeToListenFor, getOrCreateTitleButtonContainer } from "../utils/titleBar";
+import { MobileFix, addNodeToListenFor, getOrCreateTitleButtonContainer, onShortsPage } from "../utils/titleBar";
 import { BrandingLocation, ShowCustomBrandingInfo, extractVideoIDFromElement, getActualShowCustomBranding, hasCustomTitle, setShowCustomBasedOnDefault, shouldShowCasual, showThreeShowOriginalStages, toggleShowCustom } from "../videoBranding/videoBranding";
 import { cleanEmojis, formatTitle } from "./titleFormatter";
 import { setCurrentVideoTitle } from "./pageTitleHandler";
@@ -16,10 +16,12 @@ import { getAntiTranslatedTitle } from "./titleAntiTranslateData";
 
 enum WatchPageType {
     Video,
-    Miniplayer
+    Miniplayer,
+    Shorts
 }
 
 let lastWatchTitle = "";
+let lastWatchTitleElement: HTMLElement | null = null;
 let lastWatchVideoID: VideoID | null = null;
 let lastUrlWatchPageType: WatchPageType | null = null;
 
@@ -33,17 +35,21 @@ export async function replaceTitle(element: HTMLElement, videoID: VideoID, showC
     }
     
     if (brandingLocation === BrandingLocation.Watch) {
-        const currentWatchPageType = document.URL.includes("watch") ? WatchPageType.Video : WatchPageType.Miniplayer;
+        const currentWatchPageType = onShortsPage() ? WatchPageType.Shorts
+            : document.URL.includes("watch") ? WatchPageType.Video : WatchPageType.Miniplayer;
 
         if (lastWatchVideoID && getOriginalTitleText(originalTitleElement, brandingLocation)
                 && videoID !== lastWatchVideoID && getOriginalTitleText(originalTitleElement, brandingLocation) === lastWatchTitle
-                && lastUrlWatchPageType === currentWatchPageType) {
+                && lastUrlWatchPageType === currentWatchPageType
+                // Each short gets a new title element, so the same text there can just be a short with the same title
+                && (currentWatchPageType !== WatchPageType.Shorts || originalTitleElement === lastWatchTitleElement)) {
             // Don't reset it if it hasn't changed videos yet, will be handled by title change listener
             return false;
         }
 
         if (lastWatchVideoID !== videoID) {
             lastWatchTitle = getOriginalTitleText(originalTitleElement, brandingLocation);
+            lastWatchTitleElement = originalTitleElement;
             lastWatchVideoID = videoID;
             lastUrlWatchPageType = currentWatchPageType;
         }
