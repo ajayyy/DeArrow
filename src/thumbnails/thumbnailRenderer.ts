@@ -582,6 +582,7 @@ export async function replaceThumbnail(element: HTMLElement, videoID: VideoID, b
             image.style.display = "none";
             image.classList.remove("cb-visible");
             resetBackgroundColor(image, brandingLocation);
+            hideCanvas(image);
         } else {
             resetToShowOriginalThumbnail(image, brandingLocation);
         }
@@ -761,6 +762,15 @@ export async function replaceThumbnail(element: HTMLElement, videoID: VideoID, b
                     image.parentElement?.appendChild?.(thumbnail);
                 } else {
                     image.parentElement?.prepend?.(thumbnail);
+                }
+
+                // Final check to ensure no duplicates
+                if (image.parentElement) {
+                    for (const element of image.parentElement.querySelectorAll(".cbCustomThumbnailCanvas")) {
+                        if (element !== thumbnail) {
+                            element.remove();
+                        }
+                    }
                 }
             }
 
