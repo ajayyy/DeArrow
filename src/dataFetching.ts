@@ -268,18 +268,19 @@ export async function getVideoBranding(videoID: VideoID, queryByHash: boolean, w
             }
         }).catch(logError);
 
-        thumbnailCacheResults.then(async (results) => {
-            if (results) {
-                if (await getThumbnailFallbackOption(videoID) === ThumbnailFallbackOption.RandomTime && !mainFetchDone) {
-                    thumbnailCacheFetchDone = true;
-
-                    handleResults(results, true);
-                }
+        // A thumbnail server reply can win only after its data has been accepted.
+        const usableThumbnailCacheResults = thumbnailCacheResults.then(async (results) => {
+            if (results && await getThumbnailFallbackOption(videoID) === ThumbnailFallbackOption.RandomTime && !mainFetchDone) {
+                thumbnailCacheFetchDone = true;
+                handleResults(results, true);
+                return results;
             }
+
+            return null;
         }).catch(logError);
 
         return [(async () => {
-            const fastest = await Promise.race([results, thumbnailCacheResults]);
+            const fastest = await Promise.race([results, usableThumbnailCacheResults]);
 
             if (fastest) {
                 return fastest;
