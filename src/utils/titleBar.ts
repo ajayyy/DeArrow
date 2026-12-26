@@ -23,12 +23,35 @@ const nodesToListenFor = new Map<HTMLElement, MobileFixAction[]>();
 let titleButtonContainer: HTMLElement | null = null;
 let lastReferenceNode: HTMLElement | null = null;
 
+// Title in the desktop Shorts player overlay
+export const shortsTitleNodeSelector = "ytd-shorts yt-shorts-video-title-view-model";
+
+export function onShortsPage(): boolean {
+    return !onMobile() && location.pathname.startsWith("/shorts/");
+}
+
+/**
+ * Shorts can have one overlay per reel, so use the one in the reel that has the player.
+ * Not a visibility check, popups like the mealbar promo often cover the Shorts title.
+ */
+export function getShortsTitleNode(): HTMLElement | null {
+    const titleNodes = document.querySelectorAll(shortsTitleNodeSelector) as NodeListOf<HTMLElement>;
+    if (titleNodes.length <= 1) return titleNodes[0] ?? null;
+
+    const activeReel = document.querySelector("ytd-shorts #shorts-player")
+        ?.closest(".reel-video-in-sequence-new, ytd-reel-video-renderer");
+    return [...titleNodes].find((node) => activeReel?.contains(node)) ?? titleNodes[0];
+}
+
 export async function getOrCreateTitleButtonContainer(forceTitleNode?: HTMLElement): Promise<HTMLElement | null> {
-    if (titleButtonContainer && isVisible(titleButtonContainer)) {
+    const onShorts = onShortsPage();
+    if (titleButtonContainer && !onShorts && isVisible(titleButtonContainer)) {
         return titleButtonContainer;
     }
 
-    const titleNode = forceTitleNode ?? await waitForElement(getYouTubeTitleNodeSelector(), true, true, true) as HTMLElement;
+    const titleNode = forceTitleNode ?? (onShorts
+        ? getShortsTitleNode() ?? await waitForElement(shortsTitleNodeSelector)
+        : await waitForElement(getYouTubeTitleNodeSelector(), true, true, true)) as HTMLElement;
 
     // Experimental YouTube layout with description on right
     const isOnDescriptionOnRightLayout = titleNode?.parentElement?.querySelector("#description");
@@ -233,6 +256,44 @@ export async function listenForTitleChange() {
     titleChangeObserver = setupTextChangeListener(titleChangeObserver, titleNode, true);
 }
 
+let shortsTitleChangeObserver: MutationObserver | null = null;
+/**
+ * Going to the next short puts a new title element in the next reel, often after the
+ * URL has already changed, so watching the text of one element is not enough here.
+ */
+export async function listenForShortsTitleChange() {
+    if (onMobile()) return;
+
+    const shortsPage = await waitForElement("ytd-shorts") as HTMLElement;
+
+    let lastTitleElement: HTMLElement | null = null;
+    let lastText: string | null = null;
+    shortsTitleChangeObserver?.disconnect();
+    shortsTitleChangeObserver = new MutationObserver(() => {
+        if (!chrome.runtime?.id || !onShortsPage()) return;
+
+        const titleNode = getShortsTitleNode();
+        const originalTitleElement = titleNode ? getOriginalTitleElement(titleNode, BrandingLocation.Watch) : null;
+        const text = originalTitleElement?.textContent ?? null;
+        if (originalTitleElement !== lastTitleElement || text !== lastText) {
+            lastTitleElement = originalTitleElement;
+            lastText = text;
+
+            if (text) {
+                for (const listener of titleChangeListeners) {
+                    listener();
+                }
+            }
+        }
+    });
+
+    shortsTitleChangeObserver.observe(shortsPage, {
+        characterData: true,
+        subtree: true,
+        childList: true
+    });
+}
+
 let miniplayerTitleChangeObserver: MutationObserver | null = null;
 export async function listenForMiniPlayerTitleChange() {
     if (onMobile()) return;
@@ -307,6 +368,7 @@ export function setupTitlebarCleanup() {
 
         badgeListener?.disconnect?.();
         titleChangeObserver?.disconnect?.();
+        shortsTitleChangeObserver?.disconnect?.();
         miniplayerTitleChangeObserver?.disconnect?.();
     });
 }
