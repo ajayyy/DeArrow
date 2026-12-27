@@ -4,13 +4,13 @@
   "description": "",
   "main": "background.js",
   "dependencies": {
-    "@types/node": "^26.6.12",
     "cld3-asm": "^3.1.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "seedrandom": "^3.0.5"
   },
   "devDependencies": {
+      "@types/node": "^26.6.12",
     "@types/chrome": "^0.0.243",
     "@types/firefox-webext-browser": "^111.0.1",
     "@types/jest": "^29.1.2",
