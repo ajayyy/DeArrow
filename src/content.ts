@@ -1,6 +1,6 @@
 import { replaceCurrentVideoBranding, setupOptionChangeListener, startThumbnailListener } from "./videoBranding/videoBranding";
 import { setupCBVideoModule } from "./video";
-import { addTitleChangeListener, listenForBadges, listenForMiniPlayerTitleChange, listenForTitleChange, setupTitlebarCleanup } from "./utils/titleBar";
+import { addTitleChangeListener, listenForBadges, listenForMiniPlayerTitleChange, listenForShortsTitleChange, listenForTitleChange, setupTitlebarCleanup } from "./utils/titleBar";
 import { logError } from "./utils/logger";
 import { addCssToPage } from "./utils/cssInjector";
 import { runCompatibilityFunctions } from "./utils/extensionCompatibility";
@@ -20,6 +20,7 @@ if ( !onYouTubeCableTV() ) {
     listenForBadges().catch(logError);
     listenForTitleChange().catch(logError);
     listenForMiniPlayerTitleChange().catch(logError);
+    listenForShortsTitleChange().catch(logError);
     addTitleChangeListener(() => void replaceCurrentVideoBranding().catch(logError));
     setupOptionChangeListener();
     setupPageTitleHandler();

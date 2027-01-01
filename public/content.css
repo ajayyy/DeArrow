@@ -302,6 +302,22 @@ ytd-compact-playlist-renderer .ytd-compact-playlist-renderer #video-title:not(.c
     font-weight: normal;
 }
 
+/* Shorts player, the menu is above the title and scrolls if it is taller than the player */
+.cbShortsSubmitMenuParent {
+    max-height: 100%;
+}
+
+.cbShortsSubmitMenuParent > #cbSubmitMenu {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-bottom: 8px;
+    background-color: rgba(28, 28, 28, 0.9);
+    backdrop-filter: blur(10px);
+    --cb-main-text-color: white !important;
+}
+
 #cbSubmitMenu {
     z-index: 10000;
     font-size: 12px;

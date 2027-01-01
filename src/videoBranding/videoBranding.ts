@@ -17,6 +17,7 @@ import { addMaxTitleLinesCssToPage } from "../utils/cssInjector";
 import { casualVoteButton, submitButton } from "../video";
 import { waitFor } from "../../maze-utils/src";
 import { brandingBoxSelector } from "../../maze-utils/src/thumbnail-selectors";
+import { getShortsTitleNode, onShortsPage, shortsTitleNodeSelector } from "../utils/titleBar";
 
 export type BrandingUUID = string & { readonly __brandingUUID: unique symbol };
 
@@ -74,13 +75,18 @@ const videoBrandingInstances: Record<VideoID, VideoBrandingInstance> = {}
 
 export async function replaceCurrentVideoBranding(): Promise<[boolean, boolean]> {
     const onClipPage = document.URL.includes("/clip/");
-    const onWatchPage = document.URL.includes("/watch") || onClipPage;
+    const onShorts = onShortsPage();
+    const onWatchPage = document.URL.includes("/watch") || onClipPage || onShorts;
     const onChannelPage = isOnChannelPage();
     const onEmbedPage = document.URL.includes("/embed/");
     const possibleSelectors = getPossibleSelectors(onWatchPage, onEmbedPage, onChannelPage);
 
     // Find first invisible one, or wait for the first one to be visible
     const mainTitle = await (async () => {
+        if (onShorts) {
+            return getShortsTitleNode() ?? await waitForElement(shortsTitleNodeSelector) as HTMLElement;
+        }
+
         if (!onChannelPage) {
             const firstVisible = possibleSelectors.map((selector) => getElement(selector.selector, selector.checkVisibility, true, true) as HTMLElement)
                 .filter((element) => isVisibleOrParent(element, true, true))[0];
@@ -89,11 +95,12 @@ export async function replaceCurrentVideoBranding(): Promise<[boolean, boolean]>
 
         return await waitForElement(possibleSelectors[0].selector, !onClipPage, true, true) as HTMLElement;
     })();
-    const titles = (possibleSelectors.map((selector) => getElement(selector.selector, selector.checkVisibility && !onClipPage, true, true)).filter((e) => !!e)) as HTMLElement[];
+    const titles = onShorts ? [mainTitle]
+        : (possibleSelectors.map((selector) => getElement(selector.selector, selector.checkVisibility && !onClipPage, true, true)).filter((e) => !!e)) as HTMLElement[];
     const promises: [Promise<boolean>, Promise<boolean>] = [Promise.resolve(false), Promise.resolve(false)]
     const videoID = getVideoID();
 
-    if (videoID !== null && (isVisibleOrParent(mainTitle, true, true) || onClipPage)) {
+    if (videoID !== null && (isVisibleOrParent(mainTitle, true, true) || onClipPage || onShorts)) {
         const videoBrandingInstance = getAndUpdateVideoBrandingInstances(videoID,
             async () => { await replaceCurrentVideoBranding(); });
         const brandingLocation = onWatchPage ? BrandingLocation.Watch : BrandingLocation.ChannelTrailer;
@@ -104,7 +111,9 @@ export async function replaceCurrentVideoBranding(): Promise<[boolean, boolean]>
             replaceTitle(title, videoID, showCustomBranding, brandingLocation)))
         .then((results) => results.every((result) => result));
 
-        waitFor(() => document.querySelector(watchPageThumbnailSelector) as HTMLElement).catch(() => null).then((thumbnailElement) => {
+        // The hidden watch page player is still in the DOM while on Shorts
+        const thumbnailSelector = onShorts ? `ytd-shorts ${watchPageThumbnailSelector}` : watchPageThumbnailSelector;
+        waitFor(() => document.querySelector(thumbnailSelector) as HTMLElement).catch(() => null).then((thumbnailElement) => {
             if (thumbnailElement) {
                 const childElement = thumbnailElement.querySelector("div");
                 if (Config.config!.thumbnailCacheUse > ThumbnailCacheOption.OnAllPagesExceptWatch) {
