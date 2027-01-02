@@ -401,10 +401,11 @@ export async function createThumbnailImageElement(existingElement: HTMLImageElem
                 failure();
                 return image;
             } else {
-                // Original thumbnail will be shown automatically
+                showOriginal();
                 return null;
             }
         } catch (e) {
+            showOriginal();
             return null;
         }
     }
