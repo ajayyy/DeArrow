@@ -333,6 +333,7 @@ export const allowlistedWords = new Set([
     "MCSR",
     "ELO",
     "GT:NH",
+    "音MAD",
 ]);
 
 // Can be switched to a trie structure if it grows

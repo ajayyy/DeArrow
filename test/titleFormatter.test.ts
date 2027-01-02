@@ -160,6 +160,7 @@ describe("toTitleCase", () => {
         ["The quick brown fox jumps over the first-of-it's-kInd is a sentence", "The Quick Brown Fox Jumps Over the First-of-It's-kInd Is a Sentence"],
         ["The quick brown fox jumps over the go-to dog is a sentence", "The Quick Brown Fox Jumps Over the Go-to Dog Is a Sentence"],
         ["The quick brown fox jumps over the go-word dog is a sentence", "The Quick Brown Fox Jumps Over the Go-Word Dog Is a Sentence"],
+        ["The International Railway 音MAD Collaboration 3", "The International Railway 音MAD Collaboration 3"],
     ];
     for (const testCase of titleCases) {
         const [input, expected] = testCase;
@@ -252,6 +253,7 @@ describe("toSentenceCase", () => {
         ["1984 Mercedes-Benz 500SEC review", "1984 Mercedes-Benz 500SEC review"],
         ["If Trump isn’t dying, why is he being treated like a Make-A-Wish kid?", "If Trump isn’t dying, why is he being treated like a Make-A-Wish kid?"],
         ["If Trump isn’t dying, why is he being treated like a MAKE-A-WISH kid?", "If Trump isn’t dying, why is he being treated like a make-a-wish kid?"],
+        ["The International Railway 音MAD Collaboration 3", "The international railway 音MAD collaboration 3"],
     ];
     for (const testCase of sentenceCases) {
         const [input, expected] = testCase;
