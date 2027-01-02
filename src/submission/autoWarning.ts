@@ -190,7 +190,7 @@ function showAutoWarningIfRequiredInternal(title: string, element: HTMLElement):
 
                     window.open(`https://chat.sponsor.ajay.app/#${objectToURI("", {
                         displayName: getChatDisplayName(name),
-                        customDescription: `${chrome.i18n.getMessage("chatboxDescription")}\n\nhttps://discord.gg/SponsorBlock\nhttps://matrix.to/#/#sponsor:ajay.app?via=matrix.org`,
+                        customDescription: `${chrome.i18n.getMessage("chatboxDescription")}\n\nhttps://discord.gg/SponsorBlock\nhttps://matrix.to/#/#sponsorblock:bridge.sponsorblock.org`,
                         bigDescription: true
                     }, false)}`);
                 }
